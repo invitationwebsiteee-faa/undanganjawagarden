@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Undangan Pernikahan</title>
+
+  <!-- ============================================================
+       PREVIEW SAAT LINK DIBAGIKAN (WhatsApp, Instagram, dll.)
+       Edit 3 baris di bawah ini langsung di sini.
+       ============================================================ -->
+  <meta property="og:title" content="Pawiwahan Kirana &amp; Arya" />
+  <meta property="og:description" content="Kami mengundang Bapak/Ibu/Saudara untuk hadir di hari bahagia kami." />
+  <meta property="og:image" content="asset/foto/cover.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri&family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<!--
+  Halaman ini hanya KERANGKA. Semua tulisan, foto, tanggal, dan musik
+  diatur dari satu file: js/config.js
+-->
+<body class="locked">
+
+  <!-- ===================================================
+       COVER — TAMAN JAWA 3D
+       Setiap .g-layer adalah satu lapisan dengan kedalaman (data-z).
+       Angka negatif = jauh di belakang, positif = dekat ke mata.
+       Isi gambarnya (gapura, penjor, gunungan, pohon, bunga, kupu-kupu)
+       digambar otomatis oleh js/taman.js
+       =================================================== -->
+  <section class="garden" id="cover">
+    <div class="garden-stage" id="garden-stage">
+      <div class="garden-world" id="garden-world">
+
+        <div class="g-layer g-sky"     data-z="-520">
+          <div class="sun"></div>
+          <div class="awan" style="left:8%;top:14%;width:38%;height:5%"></div>
+          <div class="awan" style="left:58%;top:9%;width:30%;height:4%"></div>
+          <div class="awan" style="left:30%;top:24%;width:44%;height:4%;opacity:.7"></div>
+        </div>
+        <div class="g-layer"           data-z="-470" id="lapis-burung"></div>
+        <div class="g-layer"           data-z="-400" id="lapis-bukit"></div>
+        <div class="g-layer"           data-z="-300" id="lapis-pohon"></div>
+        <div class="g-layer"           data-z="-250" id="lapis-cahaya"></div>
+        <div class="g-layer"           data-z="-200" id="lapis-gapura"></div>
+        <div class="g-layer"           data-z="-185" id="lapis-sinar"></div>
+        <div class="g-layer"           data-z="-130" id="lapis-gunungan"></div>
+        <div class="g-layer"           data-z="-70"  id="lapis-penjor"></div>
+        <div class="g-layer"           data-z="40"   id="lapis-semak"></div>
+        <div class="g-layer"           data-z="130"  id="lapis-kupu"></div>
+        <div class="g-layer"           data-z="170"  id="lapis-debu"></div>
+        <div class="g-layer"           data-z="210"  id="lapis-bunga-depan"></div>
+
+        <!-- teks atas -->
+        <div class="g-layer g-text" data-z="60">
+          <div class="cover-text">
+            <p class="eyebrow">Pawiwahan</p>
+            <h1 class="cover-names">
+              <span id="cover-nama-1"></span>
+              <span class="amp">&amp;</span>
+              <span id="cover-nama-2"></span>
+            </h1>
+            <p class="cover-date" id="cover-tanggal"></p>
+          </div>
+        </div>
+
+        <!-- kartu tamu + tombol -->
+        <div class="g-layer g-text" data-z="240">
+          <div class="cover-card">
+            <p class="guest-label">Kepada Yth.</p>
+            <p class="guest-name" id="guest-name"></p>
+            <button class="btn btn-open" type="button">Buka Undangan</button>
+          </div>
+        </div>
+
+      </div>
+      <div class="garden-flash" id="garden-flash"></div>
+    </div>
+  </section>
+
+
+  <!-- ===================================================
+       LATAR TAMAN 3D SEPANJANG HALAMAN (diisi oleh js/taman.js)
+       Kamera berjalan maju di jalan setapak saat halaman di-scroll.
+       =================================================== -->
+  <div class="latar" id="taman-latar" aria-hidden="true">
+    <div class="sun sun--latar"></div>
+    <div class="garden-world" id="latar-dunia"></div>
+    <div class="latar-redup"></div>
+  </div>
+
+  <main>
+
+    <!-- ===== HERO (foto penuh, zoom pelan saat scroll) ===== -->
+    <section class="hero" id="hero" data-tilt="hero" data-rot="0">
+      <div class="hero-media">
+        <img class="hero-img" id="hero-foto" src="" alt="" data-depth="-120" />
+      </div>
+      <div class="hero-shade"></div>
+
+      <div class="hero-text" data-depth="110">
+        <p class="eyebrow eyebrow--light">We are getting married</p>
+        <h2 class="hero-names" id="hero-nama"></h2>
+        <p class="hero-date" id="hero-tanggal"></p>
+      </div>
+
+      <div class="scroll-hint" aria-hidden="true"><span></span></div>
+    </section>
+
+
+    <!-- ===== AYAT ===== -->
+    <section class="section section--narrow">
+      <p class="zoom quote-arabic" id="ayat-arab" lang="ar" dir="rtl"></p>
+      <span class="zoom rule"></span>
+      <p class="zoom quote-text" id="ayat-terjemah"></p>
+      <p class="zoom quote-source" id="ayat-sumber"></p>
+    </section>
+
+
+    <!-- ===== MEMPELAI ===== -->
+    <section class="section">
+      <p class="zoom eyebrow">Mempelai</p>
+      <h2 class="zoom section-title">Bride <em>&amp;</em> Groom</h2>
+      <div class="couple" id="mempelai-daftar"></div>
+    </section>
+
+
+    <!-- ===== SAVE THE DATE (zoom menembus lengkung) ===== -->
+    <section class="std" id="std">
+      <div class="std-stage">
+
+        <div class="std-portal" id="std-portal">
+          <svg class="std-arch" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 560 L0 545 L12 545 L12 530 L24 530 L24 520 L40 520 L40 252 L30 252 L30 232 L60 232 L60 192 L50 192 L50 180 L90 180 L90 142 L80 142 L80 130 L120 130 L120 97 L110 97 L110 88 L150 88 L150 62 L140 62 L140 54 L170 54 L170 32 L190 32 L200 0 L210 32 L230 32 L230 54 L260 54 L260 62 L250 62 L250 88 L290 88 L290 97 L280 97 L280 130 L320 130 L320 142 L310 142 L310 180 L350 180 L350 192 L340 192 L340 232 L370 232 L370 252 L360 252 L360 520 L376 520 L376 530 L388 530 L388 545 L400 545 L400 560"/>
+            <path d="M140 560 L140 274 Q200 254 260 274 L260 560"/>
+            <path d="M40 232 H360 M60 180 H340 M90 130 H310 M120 88 H280 M150 54 H250"/>
+          </svg>
+          <p class="std-label">Save the Date</p>
+          <p class="std-big" id="std-big"></p>
+        </div>
+
+        <div class="std-reveal" id="std-reveal">
+          <p class="eyebrow">Menuju hari bahagia</p>
+          <p class="std-long" id="std-long"></p>
+          <div class="countdown" id="countdown">
+            <div><span data-cd="hari">0</span><small>Hari</small></div>
+            <div><span data-cd="jam">0</span><small>Jam</small></div>
+            <div><span data-cd="menit">0</span><small>Menit</small></div>
+            <div><span data-cd="detik">0</span><small>Detik</small></div>
+          </div>
+          <a class="btn btn-ghost" id="btn-kalender" target="_blank" rel="noopener">Simpan ke Kalender</a>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ===== ACARA ===== -->
+    <section class="section">
+      <p class="zoom eyebrow">Waktu &amp; Tempat</p>
+      <h2 class="zoom section-title">The <em>Event</em></h2>
+      <div class="events" id="acara-daftar"></div>
+    </section>
+
+
+    <!-- ===== GALERI (kartu 3D, kecepatan scroll berbeda) ===== -->
+    <section class="section section--wide">
+      <p class="zoom eyebrow">Galeri</p>
+      <h2 class="zoom section-title">Our <em>Moments</em></h2>
+      <div class="gallery" id="galeri" data-tilt="galeri" data-rot="5"></div>
+    </section>
+
+
+    <!-- ===== KADO DIGITAL ===== -->
+    <section class="section section--narrow" id="kado-section">
+      <p class="zoom eyebrow">Kado Digital</p>
+      <h2 class="zoom section-title">Wedding <em>Gift</em></h2>
+      <p class="zoom section-desc" id="kado-teks"></p>
+      <div class="gifts" id="kado-daftar"></div>
+    </section>
+
+
+    <!-- ===== UCAPAN & DOA ===== -->
+    <section class="section section--narrow">
+      <p class="zoom eyebrow">Ucapan &amp; Doa</p>
+      <h2 class="zoom section-title">Send <em>Wishes</em></h2>
+
+      <div class="zoom rsvp-form">
+        <input type="text" id="rsvp-nama" class="field" placeholder="Nama kamu" maxlength="80" />
+
+        <select id="rsvp-hadir" class="field" required>
+          <option value="" selected disabled>Konfirmasi kehadiran</option>
+          <option value="Hadir">Hadir</option>
+          <option value="Belum bisa hadir">Belum bisa hadir</option>
+        </select>
+
+        <textarea id="rsvp-pesan" class="field" rows="3" maxlength="500" placeholder="Tulis ucapan &amp; doa"></textarea>
+
+        <button class="btn btn-rsvp" type="button">Kirim Ucapan</button>
+        <p class="rsvp-status" id="rsvp-status" role="status"></p>
+      </div>
+
+      <div class="rsvp-list" id="rsvp-list">
+        <p class="rsvp-info">Memuat ucapan...</p>
+      </div>
+      <p class="rsvp-catatan" id="rsvp-catatan" hidden>
+        Ini versi demo: ucapan hanya tampil di layarmu dan tidak disimpan.
+      </p>
+    </section>
+
+
+    <!-- ===== PENUTUP — kamera mundur, pintu gapura menutup ===== -->
+    <section class="garden garden--penutup" id="penutup">
+      <div class="garden-stage">
+        <div class="garden-world" id="tutup-dunia">
+          <div class="g-layer g-sky" data-z="-520">
+            <div class="sun"></div>
+            <div class="awan" style="left:10%;top:12%;width:36%;height:5%"></div>
+            <div class="awan" style="left:56%;top:20%;width:32%;height:4%"></div>
+          </div>
+          <div class="g-layer" data-z="-300" id="tutup-pohon"></div>
+          <div class="g-layer" data-z="-250" id="tutup-cahaya"></div>
+          <div class="g-layer" data-z="-200" id="tutup-gapura"></div>
+          <div class="g-layer" data-z="-185" id="tutup-sinar"></div>
+          <div class="g-layer" data-z="-70"  id="tutup-penjor"></div>
+          <div class="g-layer" data-z="40"   id="tutup-semak"></div>
+          <div class="g-layer" data-z="170"  id="tutup-debu"></div>
+          <div class="g-layer" data-z="210"  id="tutup-bunga-depan"></div>
+
+          <div class="g-layer g-text" data-z="60">
+            <div class="penutup-teks">
+              <p class="eyebrow">Matur Nuwun</p>
+              <p class="penutup-pesan" id="penutup-teks"></p>
+              <p class="penutup-label">Kami yang berbahagia</p>
+              <p class="closing-names" id="penutup-nama"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ===== LIGHTBOX GALERI ===== -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" type="button" aria-label="Tutup">&times;</button>
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <audio id="musik" loop></audio>
+
+  <button class="btn-music" type="button" aria-label="Putar atau jeda musik">
+    <span class="music-icon">&#9835;</span>
+  </button>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/taman.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
