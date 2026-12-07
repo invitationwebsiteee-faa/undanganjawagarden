@@ -1109,3 +1109,23 @@ main { position: relative; z-index: 1; }
 .hp .g-layer { will-change: auto; }
 .hp .goyang-penjor img, .hp .goyang-gunungan img, .hp .goyang-semak img, .hp .goyang-pohon img { animation: none; will-change: auto; }
 .hp body.locked, body.locked { position: fixed; left: 0; right: 0; top: 0; }
+
+/* =====================================================================
+   MODE HP RINGAN — tanpa 3D sungguhan (iPhone mudah kehabisan memori)
+   ===================================================================== */
+.hp .garden-stage, .hp .latar { perspective: none; }
+.hp .garden-world { transform-style: flat; transform: none !important; }
+.hp .awan { filter: none; background: radial-gradient(ellipse, rgba(255, 252, 244, 0.55) 0%, rgba(255, 252, 244, 0) 70%); }
+.hp #lapis-bukit { filter: none; }
+.lantai-2d {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  top: 40%;
+  background: linear-gradient(to bottom, #9FA77A 0%, #6E7E4C 25%, #55693D 100%);
+}
+.lantai-2d-jalan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #8C7558 0%, #5A4128 100%);
+  clip-path: polygon(49% 0, 51% 0, 72% 100%, 28% 100%);
+}

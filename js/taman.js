@@ -31,6 +31,8 @@
   };
 
   const $ = (id) => document.getElementById(id);
+  // HP: hiasan dikurangi supaya memori iPhone tidak habis
+  const HP = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 
   /* menaruh gambar di lapisan dengan posisi satuan u */
   function taruh(lapisan, src, x, y, t, opsi) {
@@ -90,7 +92,7 @@
 
     // pohon di belakang gapura (makin ke pinggir untuk layar lebar)
     const lp = $("lapis-pohon");
-    [[-27, 0], [27, 1], [-50, 2], [50, 0], [-74, 1], [74, 2]].forEach(function (p, i) {
+    [[-27, 0], [27, 1], [-50, 2], [50, 0], [-74, 1], [74, 2]].slice(0, HP ? 4 : 6).forEach(function (p, i) {
       taruh(lp, ASET.pohon[p[1]], p[0], 11, 60 - Math.abs(p[0]) * 0.06, { kelas: "goyang-pohon", tunda: -i * 0.9, cermin: i % 2 });
     });
 
@@ -121,7 +123,7 @@
     // semak bunga berjejer
     const ls = $("lapis-semak");
     for (let i = -5; i <= 5; i++) {
-      if (i === 0) continue;
+      if (i === 0 || (HP && Math.abs(i) > 3)) continue;
       taruh(ls, ASET.semak[(i + 5) % 3], i * 15 + (i > 0 ? -2 : 2), -1.5, 14 + (Math.abs(i) % 2) * 3, { kelas: "goyang-semak", tunda: i * 0.7, cermin: i < 0 });
     }
 
@@ -140,7 +142,7 @@
       { id: 3, utama: "#3E78B8", terang: "#9CC8EE", tepi: "#14202E" },   // biru
       { id: 4, utama: "#D9761E", terang: "#F6B04A", tepi: "#1E140C" },
       { id: 5, utama: "#E9C24A", terang: "#FFF0A8", tepi: "#2A1E0C" }    // kuning
-    ].forEach(function (w) {
+    ].slice(0, HP ? 3 : 5).forEach(function (w) {
       const k = document.createElement("div");
       k.className = "kupu-wadah";
       k.innerHTML = kupu(w);
@@ -149,7 +151,7 @@
 
     // burung
     const lb = $("lapis-burung");
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < (HP ? 2 : 5); i++) {
       const b = document.createElement("div");
       b.className = "burung-wadah";
       b.innerHTML = burung();
@@ -158,14 +160,14 @@
 
     // debu cahaya melayang (bokeh)
     const ldb = $("lapis-debu");
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < (HP ? 8 : 22); i++) {
       const s = document.createElement("span");
       s.className = "debu";
       ldb.appendChild(s);
     }
 
     // kelopak bunga berjatuhan
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < (HP ? 4 : 10); i++) {
       const k = document.createElement("span");
       k.className = "kelopak";
       ldb.appendChild(k);
@@ -183,7 +185,7 @@
     const DASAR = 10;                   // jarak gapura dari bawah (u)
 
     const lp = $("tutup-pohon");
-    [[-26, 0], [26, 1], [-50, 2], [50, 0], [-74, 1], [74, 2]].forEach(function (p, i) {
+    [[-26, 0], [26, 1], [-50, 2], [50, 0], [-74, 1], [74, 2]].slice(0, HP ? 4 : 6).forEach(function (p, i) {
       taruh(lp, ASET.pohon[p[1]], p[0], 9, 60, { kelas: "goyang-pohon", tunda: -i * 0.8, cermin: i % 2 === 0 });
     });
 
@@ -217,7 +219,7 @@
 
     const ls = $("tutup-semak");
     for (let i = -5; i <= 5; i++) {
-      if (i === 0) continue;
+      if (i === 0 || (HP && Math.abs(i) > 3)) continue;
       taruh(ls, ASET.semak[(i + 6) % 3], i * 15 + (i > 0 ? -1 : 1), -1.5, 15 + (Math.abs(i) % 2) * 3, { kelas: "goyang-semak", tunda: i * 0.6, cermin: i > 0 });
     }
 
@@ -228,7 +230,7 @@
     taruh(ld, ASET.bungaDepan[1], 60, -5, 24, { kelas: "goyang-semak layar-lebar", cermin: true });
 
     const ldb = $("tutup-debu");
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < (HP ? 6 : 14); i++) {
       const d = document.createElement("span");
       d.className = "debu";
       ldb.appendChild(d);
@@ -266,20 +268,27 @@
       taruh(lpj, ASET.pohon[(i + 9) % 3], i * 30, 0, 150, { cermin: i % 2 === 0 });
     }
 
-    // lantai rumput & jalan batu (bidang datar 3D) — di "dunia" terpisah supaya
-    // tidak memotong-motong lapisan lain (jauh lebih ringan, terutama di HP)
-    const duniaLantai = document.createElement("div");
-    duniaLantai.className = "garden-world";
-    duniaLantai.id = "latar-lantai";
-    $("taman-latar").insertBefore(duniaLantai, dunia);
-    const lLantai = document.createElement("div");
-    lLantai.className = "g-layer g-lantai";
-    lLantai.dataset.z = "0";
-    lLantai.innerHTML = '<div class="lantai"><div class="lantai-jalan"></div></div>';
-    duniaLantai.appendChild(lLantai);
+    // lantai rumput & jalan batu.
+    // Laptop: bidang datar 3D di "dunia" terpisah.
+    // HP: cukup gambar 2D diam (bidang 3D raksasa membuat iPhone kehabisan memori).
+    if (HP) {
+      const l2 = document.createElement("div");
+      l2.className = "lantai-2d";
+      l2.innerHTML = '<div class="lantai-2d-jalan"></div>';
+      $("taman-latar").insertBefore(l2, dunia);
+    } else {
+      const duniaLantai = document.createElement("div");
+      duniaLantai.className = "garden-world";
+      duniaLantai.id = "latar-lantai";
+      $("taman-latar").insertBefore(duniaLantai, dunia);
+      const lLantai = document.createElement("div");
+      lLantai.className = "g-layer g-lantai";
+      lLantai.dataset.z = "0";
+      lLantai.innerHTML = '<div class="lantai"><div class="lantai-jalan"></div></div>';
+      duniaLantai.appendChild(lLantai);
+    }
 
     // deretan hiasan di kiri-kanan jalan, makin jauh makin dalam
-    const HP = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
     for (let k = 0; k < (HP ? 5 : 9); k++) {
       const z = 150 - k * (HP ? 450 : 260);
       const l = lapis(z);

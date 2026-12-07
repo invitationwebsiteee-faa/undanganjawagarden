@@ -40,6 +40,8 @@
                  "Agustus", "September", "Oktober", "November", "Desember"];
 
   const el = (id) => document.getElementById(id);
+  // efek blur dimatikan di HP (blur pada banyak elemen sekaligus membuat iPhone berat)
+  const kabur = (n) => (HP ? "none" : "blur(" + n + "px)");
   const kurangiGerak = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* membuat elemen dengan teks biasa (aman dari kode HTML yang disisipkan orang) */
@@ -218,6 +220,8 @@
   isiHalaman();
   isiNamaTamu();
   gsap.registerPlugin(ScrollTrigger);
+  // di HP, bar alamat Safari yang naik-turun tidak membuat animasi melompat
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
 
   /* =================================================================
@@ -358,6 +362,8 @@
         return { el: l, d: Number(l.dataset.z) || 0 };
       })
     };
+    // HP tidak memakai 3D sungguhan: urutan depan-belakang diatur z-index
+    if (HP) p.lapis.forEach(function (l) { l.el.style.zIndex = String(Math.round(l.d + 4000)); });
     if (opsi.amati !== false && "IntersectionObserver" in window) {
       new IntersectionObserver(function (e) { aturAktif(p, e[0].isIntersecting); }).observe(wadah);
     }
@@ -370,6 +376,27 @@
     daftarPanggung.forEach(function (p) {
       if (!p.aktif) return;
       if (p.tujuan !== null) p.T += (p.tujuan - p.T) * 0.07;
+
+      if (HP) {
+        /* HP: proyeksi perspektif dihitung sendiri lalu dipakai sebagai
+           scale 2D biasa. Hasilnya sama seperti 3D, tapi jauh lebih ringan. */
+        const gx = efek.x * 14 * k * p.miring, gy = efek.y * 8 * k * p.miring;
+        p.lapis.forEach(function (l) {
+          const sisa = P - (l.d + p.T);
+          const nyata = (p.jaga ? (P - l.d) : P) / Math.max(sisa, 1);   // besar tampak
+          // lapisan yang sudah terlalu dekat (terlalu besar) atau terlalu jauh disembunyikan
+          let op = Math.min(1, (4 - nyata) / 1.5, (nyata - 0.04) / 0.04);
+          if (sisa <= 8) op = 0;
+          if (op <= 0.01) { if (l.el.style.visibility !== "hidden") l.el.style.visibility = "hidden"; return; }
+          l.el.style.visibility = "";
+          const geser = p.jaga ? l.d * 0.06 * k : 0;
+          const f = nyata;
+          l.el.style.transform = "translate(" + (efek.x * geser + gx * (f - 1) * 0.3).toFixed(1) + "px," +
+            (efek.y * geser + gy * (f - 1) * 0.3).toFixed(1) + "px) scale(" + f.toFixed(4) + ")";
+          l.el.style.opacity = op.toFixed(3);
+        });
+        return;
+      }
 
       p.dunia.style.transform = "rotateX(" + (-efek.y * 3 * k * p.miring).toFixed(2) + "deg) rotateY(" + (efek.x * 4 * k * p.miring).toFixed(2) + "deg)";
       p.duniaLain.forEach(function (w) { w.style.transform = p.dunia.style.transform; });
@@ -390,7 +417,7 @@
 
   const kilau = el("garden-flash");
   const cover = buatPanggung(el("cover"), el("garden-world"), { T: -320 });
-  const latar = buatPanggung(el("taman-latar"), el("latar-dunia"), { jaga: false, miring: 0.6, amati: false, duniaLain: [el("latar-lantai")] });
+  const latar = buatPanggung(el("taman-latar"), el("latar-dunia"), { jaga: false, miring: 0.6, amati: false, duniaLain: [el("latar-lantai")].filter(Boolean) });
   const penutup = buatPanggung(el("penutup"), el("tutup-dunia"), { T: 950 });
   aturAktif(latar, false);
 
@@ -504,7 +531,7 @@
 
   function munculkanHero() {
     gsap.from(".hero-text > *", {
-      y: 40, opacity: 0, filter: "blur(6px)",
+      y: 40, opacity: 0, filter: kabur(6),
       duration: 1.4, ease: "expo.out", stagger: 0.12
     });
   }
@@ -522,9 +549,9 @@
     // a1. setiap panel muncul pelan: fade + blur + sedikit naik
     gsap.utils.toArray("main > .section").forEach(function (panel) {
       gsap.fromTo(panel,
-        { opacity: 0, y: 70, scale: 0.96, filter: "blur(12px)" },
+        { opacity: 0, y: 70, scale: 0.96, filter: kabur(12) },
         {
-          opacity: 1, y: 0, scale: 1, filter: "blur(0px)",
+          opacity: 1, y: 0, scale: 1, filter: kabur(0),
           duration: 1.2, ease: "power3.out",
           scrollTrigger: { trigger: panel, start: "top 92%", toggleActions: "play none none reverse" }
         });
@@ -538,24 +565,24 @@
       ".event-card, .event-card > *, .gift-card, .gift-card > *, " +
       ".rsvp-form > *, .rsvp-list, .rsvp-catatan"
     );
-    gsap.set(isiPanel, { opacity: 0, y: 26, filter: "blur(8px)" });
+    gsap.set(isiPanel, { opacity: 0, y: 26, filter: kabur(8) });
     ScrollTrigger.batch(isiPanel, {
       start: "top 92%",
       onEnter: function (kumpulan) {
-        gsap.to(kumpulan, { opacity: 1, y: 0, filter: "blur(0px)", duration: 1, ease: "power2.out", stagger: 0.09, overwrite: true });
+        gsap.to(kumpulan, { opacity: 1, y: 0, filter: kabur(0), duration: 1, ease: "power2.out", stagger: 0.09, overwrite: true });
       },
       onLeaveBack: function (kumpulan) {
-        gsap.to(kumpulan, { opacity: 0, y: 26, filter: "blur(8px)", duration: 0.4, overwrite: true });
+        gsap.to(kumpulan, { opacity: 0, y: 26, filter: kabur(8), duration: 0.4, overwrite: true });
       }
     });
 
     // a3. foto galeri: fade + blur saja (geraknya sudah diatur parallax)
     const fotoGaleri = gsap.utils.toArray(".gallery-card");
-    gsap.set(fotoGaleri, { opacity: 0, filter: "blur(10px)" });
+    gsap.set(fotoGaleri, { opacity: 0, filter: kabur(10) });
     ScrollTrigger.batch(fotoGaleri, {
       start: "top 95%",
-      onEnter: function (k) { gsap.to(k, { opacity: 1, filter: "blur(0px)", duration: 1.1, stagger: 0.12, overwrite: true }); },
-      onLeaveBack: function (k) { gsap.to(k, { opacity: 0, filter: "blur(10px)", duration: 0.4, overwrite: true }); }
+      onEnter: function (k) { gsap.to(k, { opacity: 1, filter: kabur(0), duration: 1.1, stagger: 0.12, overwrite: true }); },
+      onLeaveBack: function (k) { gsap.to(k, { opacity: 0, filter: kabur(10), duration: 0.4, overwrite: true }); }
     });
 
     // b. hero: foto pelan-pelan zoom & turun saat discroll
@@ -596,10 +623,10 @@
     gsap.timeline({
       scrollTrigger: { trigger: "#std", start: "top top", end: "+=170%", pin: true, scrub: 0.8 }
     })
-      .to("#std-portal", { scale: 16, ease: "power2.in", duration: 1 })
+      .to("#std-portal", { scale: HP ? 7 : 16, ease: "power2.in", duration: 1 })
       .to("#std-portal", { opacity: 0, duration: 0.2 }, 0.75)
       .to("#std-reveal", { opacity: 1, scale: 1, ease: "power2.out", duration: 0.45 }, 0.7)
-      .from("#std-reveal > *, .countdown > div", { opacity: 0, y: 20, filter: "blur(6px)", stagger: 0.03, duration: 0.2 }, 0.75);
+      .from("#std-reveal > *, .countdown > div", { opacity: 0, y: 20, filter: kabur(6), stagger: 0.03, duration: 0.2 }, 0.75);
   }
 
 
