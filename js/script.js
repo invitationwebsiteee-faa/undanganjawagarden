@@ -18,6 +18,8 @@
   "use strict";
 
   const C = UNDANGAN;
+  const HP = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+  if (HP) document.documentElement.classList.add("hp");
 
   /* Selalu mulai dari cover. Tanpa ini, browser mengembalikan posisi
      scroll lama saat halaman di-refresh, sehingga undangan langsung
@@ -273,15 +275,12 @@
   }
 
   // iPhone wajib minta izin dulu, dan hanya boleh setelah tamu menekan tombol
+  // iPhone TIDAK dimintai izin sensor gerak (supaya tidak muncul notifikasi izin).
+  // Di iPhone, taman tetap bergoyang halus sendiri.
   function mintaIzinGyro() {
     if (typeof DeviceOrientationEvent !== "undefined" &&
-        typeof DeviceOrientationEvent.requestPermission === "function") {
-      DeviceOrientationEvent.requestPermission()
-        .then(function (izin) { if (izin === "granted") pasangGyro(); })
-        .catch(function () {});
-    } else {
-      pasangGyro();
-    }
+        typeof DeviceOrientationEvent.requestPermission === "function") return;
+    pasangGyro();
   }
   if (typeof DeviceOrientationEvent !== "undefined" &&
       typeof DeviceOrientationEvent.requestPermission !== "function") {
@@ -341,7 +340,10 @@
       jaga: opsi.jaga !== false,
       miring: opsi.miring === undefined ? 1 : opsi.miring,
       aktif: true,
-      lapis: Array.from(dunia.querySelectorAll(":scope > .g-layer")).map(function (l) {
+      duniaLain: opsi.duniaLain || [],
+      lapis: Array.from(dunia.querySelectorAll(":scope > .g-layer")).concat(
+        (opsi.duniaLain || []).reduce(function (a, w) { return a.concat(Array.from(w.querySelectorAll(":scope > .g-layer"))); }, [])
+      ).map(function (l) {
         return { el: l, d: Number(l.dataset.z) || 0 };
       })
     };
@@ -359,6 +361,7 @@
       if (p.tujuan !== null) p.T += (p.tujuan - p.T) * 0.07;
 
       p.dunia.style.transform = "rotateX(" + (-efek.y * 3 * k * p.miring).toFixed(2) + "deg) rotateY(" + (efek.x * 4 * k * p.miring).toFixed(2) + "deg)";
+      p.duniaLain.forEach(function (w) { w.style.transform = p.dunia.style.transform; });
 
       p.lapis.forEach(function (l) {
         const z = l.d + p.T;
@@ -376,7 +379,7 @@
 
   const kilau = el("garden-flash");
   const cover = buatPanggung(el("cover"), el("garden-world"), { T: -320 });
-  const latar = buatPanggung(el("taman-latar"), el("latar-dunia"), { jaga: false, miring: 0.6, amati: false });
+  const latar = buatPanggung(el("taman-latar"), el("latar-dunia"), { jaga: false, miring: 0.6, amati: false, duniaLain: [el("latar-lantai")] });
   const penutup = buatPanggung(el("penutup"), el("tutup-dunia"), { T: 950 });
   latar.aktif = false;
 

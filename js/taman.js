@@ -266,19 +266,29 @@
       taruh(lpj, ASET.pohon[(i + 9) % 3], i * 30, 0, 150, { cermin: i % 2 === 0 });
     }
 
-    // lantai rumput & jalan batu (bidang datar 3D)
-    lapis(0, "g-lantai").innerHTML = '<div class="lantai"><div class="lantai-jalan"></div></div>';
+    // lantai rumput & jalan batu (bidang datar 3D) — di "dunia" terpisah supaya
+    // tidak memotong-motong lapisan lain (jauh lebih ringan, terutama di HP)
+    const duniaLantai = document.createElement("div");
+    duniaLantai.className = "garden-world";
+    duniaLantai.id = "latar-lantai";
+    $("taman-latar").insertBefore(duniaLantai, dunia);
+    const lLantai = document.createElement("div");
+    lLantai.className = "g-layer g-lantai";
+    lLantai.dataset.z = "0";
+    lLantai.innerHTML = '<div class="lantai"><div class="lantai-jalan"></div></div>';
+    duniaLantai.appendChild(lLantai);
 
     // deretan hiasan di kiri-kanan jalan, makin jauh makin dalam
-    for (let k = 0; k < 9; k++) {
-      const z = 150 - k * 260;
+    const HP = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+    for (let k = 0; k < (HP ? 7 : 9); k++) {
+      const z = 150 - k * (HP ? 330 : 260);
       const l = lapis(z);
       const genap = k % 2 === 0;
       taruh(l, ASET.penjor, -30, 0, 80, { kelas: "goyang-penjor", cermin: true, tunda: -k * 0.7 });
       taruh(l, ASET.penjor, 30, 0, 80, { kelas: "goyang-penjor", tunda: -k * 0.9 });
       taruh(l, ASET.semak[k % 3], -20, -1, 16, { kelas: "goyang-semak", tunda: -k * 0.4 });
       taruh(l, ASET.semak[(k + 1) % 3], 20, -1, 16, { kelas: "goyang-semak", cermin: true, tunda: -k * 0.5 });
-      if (genap) {
+      if (genap && !HP) {
         taruh(l, ASET.gunungan, -40, 0, 26, { kelas: "goyang-gunungan", tunda: -k });
         taruh(l, ASET.gunungan, 40, 0, 26, { kelas: "goyang-gunungan", tunda: -k * 1.3 });
       }
@@ -290,7 +300,7 @@
     const ldb = document.createElement("div");
     ldb.className = "latar-debu";
     $("taman-latar").appendChild(ldb);
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < (HP ? 6 : 16); i++) {
       const d = document.createElement("span");
       d.className = "debu";
       ldb.appendChild(d);

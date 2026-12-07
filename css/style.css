@@ -1088,3 +1088,16 @@ main { position: relative; z-index: 1; }
 .penutup-label { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
 .closing-names { color: var(--ink); font-weight: 400; font-size: clamp(38px, 11vw, 64px); text-shadow: 0 1px 12px rgba(255, 244, 220, 0.9); }
 .latar-debu { position: absolute; inset: 0; pointer-events: none; }
+
+
+/* =====================================================================
+   MODE HP: efek berat dikurangi supaya lancar & tidak macet
+   ===================================================================== */
+.hp #lapis-bukit, .hp #lapis-pohon, .hp #lapis-bunga-depan,
+.hp #tutup-pohon, .hp #tutup-bunga-depan, .hp .latar-jauh { filter: none; }
+.hp .sinar { filter: none; mix-blend-mode: normal; opacity: 0.5; animation: none; }
+.hp .kabut { filter: none; animation: none; }
+.hp .kupu-wadah, .hp .kelopak, .hp .debu { filter: none; }
+.hp .cover-card { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(251, 246, 234, 0.94); }
+.hp .goyang-pohon img { animation: none; }
+.hp .section { box-shadow: 0 16px 34px rgba(58, 36, 16, 0.25), inset 0 0 0 7px rgba(251, 246, 234, 0.93), inset 0 0 0 8px rgba(184, 137, 47, 0.35); }
