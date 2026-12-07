@@ -280,8 +280,8 @@
 
     // deretan hiasan di kiri-kanan jalan, makin jauh makin dalam
     const HP = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
-    for (let k = 0; k < (HP ? 7 : 9); k++) {
-      const z = 150 - k * (HP ? 330 : 260);
+    for (let k = 0; k < (HP ? 5 : 9); k++) {
+      const z = 150 - k * (HP ? 450 : 260);
       const l = lapis(z);
       const genap = k % 2 === 0;
       taruh(l, ASET.penjor, -30, 0, 80, { kelas: "goyang-penjor", cermin: true, tunda: -k * 0.7 });

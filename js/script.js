@@ -26,6 +26,10 @@
      tampil di tengah/penutup dalam keadaan ter-zoom dan terkunci. */
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   window.scrollTo(0, 0);
+  [50, 300, 800, 1500].forEach(function (t) {
+    setTimeout(function () { if (document.body.classList.contains("locked")) window.scrollTo(0, 0); }, t);
+  });
+  window.addEventListener("load", function () { if (document.body.classList.contains("locked")) window.scrollTo(0, 0); });
   window.addEventListener("pageshow", function (e) {
     if (e.persisted) window.location.reload();   // kembali lewat tombol Back
   });
@@ -331,6 +335,13 @@
   const P = 1000;                               // sama dengan perspective di CSS
   const daftarPanggung = [];
 
+  /* panggung yang tidak terlihat "ditidurkan" (display:none) supaya memori HP lega */
+  function aturAktif(p, aktif) {
+    p.aktif = aktif;
+    p.dunia.classList.toggle("tidur", !aktif);
+    p.duniaLain.forEach(function (w) { w.classList.toggle("tidur", !aktif); });
+  }
+
   function buatPanggung(wadah, dunia, opsi) {
     const p = {
       wadah: wadah,
@@ -348,7 +359,7 @@
       })
     };
     if (opsi.amati !== false && "IntersectionObserver" in window) {
-      new IntersectionObserver(function (e) { p.aktif = e[0].isIntersecting; }).observe(wadah);
+      new IntersectionObserver(function (e) { aturAktif(p, e[0].isIntersecting); }).observe(wadah);
     }
     daftarPanggung.push(p);
     return p;
@@ -381,7 +392,7 @@
   const cover = buatPanggung(el("cover"), el("garden-world"), { T: -320 });
   const latar = buatPanggung(el("taman-latar"), el("latar-dunia"), { jaga: false, miring: 0.6, amati: false, duniaLain: [el("latar-lantai")] });
   const penutup = buatPanggung(el("penutup"), el("tutup-dunia"), { T: 950 });
-  latar.aktif = false;
+  aturAktif(latar, false);
 
   // animasi pembuka: kamera maju pelan, taman "tumbuh"
   window.TAMAN.hidupkan();
@@ -422,7 +433,7 @@
       end: "top top",
       onUpdate: function (st) { latar.tujuan = st.progress * 1900; },
       onToggle: function (st) {
-        latar.aktif = st.isActive;
+        aturAktif(latar, st.isActive);
         wadahLatar.classList.toggle("aktif", st.isActive);
       }
     });
